@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Buku | BUKU-IN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="librarian-shell">
+  <aside class="librarian-sidebar">
+    <a class="librarian-brand" href="/admin/peminjaman"><i class="bi bi-book-half"></i><span><strong>BUKU-IN</strong><small>Panel pustakawan</small></span></a>
+    <div class="sidebar-label">MENU</div>
+    <nav class="librarian-menu">
+      <a href="/admin/buku" class="menu-link active"><i class="bi bi-book"></i><span>Kelola Buku</span></a>
+      <a href="/admin/peminjaman" class="menu-link"><i class="bi bi-clipboard-check"></i><span>Verifikasi Pengajuan</span></a>
+      <a href="/admin/kelola-peminjaman" class="menu-link"><i class="bi bi-clipboard-data"></i><span>Kelola Peminjaman</span></a>
+    </nav>
+    <form class="sidebar-logout" method="post" action="/logout"><button type="submit"><i class="bi bi-box-arrow-left"></i> Keluar</button></form>
+  </aside>
+  <section class="librarian-main">
+    <header class="librarian-topbar">
+      <h1>Manajemen Buku</h1>
+      <div class="librarian-profile-wrap">
+        <button type="button" class="librarian-profile" onclick="toggleLibrarianMenu(this)" aria-expanded="false"><span class="librarian-avatar">SA</span><span class="librarian-profile-text"><strong>Sari Anggraini</strong><small>Pustakawan · PST-001</small></span><i class="bi bi-chevron-down"></i></button>
+        <div class="librarian-profile-dropdown"><span>Akun pustakawan</span><form method="post" action="/logout"><button type="submit"><i class="bi bi-box-arrow-right"></i> Keluar</button></form></div>
+      </div>
+    </header>
+    <main class="admin-container">
+      <div th:if="${success}" class="alert success" th:text="${success}"></div><div th:if="${error}" class="alert error" th:text="${error}"></div>
+      <section class="book-manager-card">
+        <form class="book-filter-bar" method="get" action="/admin/buku">
+          <label>Kategori<select id="filterKategori" name="kategori"><option value="semua" th:selected="${kategoriTerpilih == 'semua'}">Semua kategori</option><option th:each="kat : ${daftarKategori}" th:value="${kat}" th:text="${kat}" th:selected="${kategoriTerpilih == kat}"></option></select></label>
+          <label>Ketersediaan<select id="filterKetersediaan" name="ketersediaan"><option value="semua" th:selected="${ketersediaanTerpilih == 'semua'}">Semua</option><option value="tersedia" th:selected="${ketersediaanTerpilih == 'tersedia'}">Tersedia</option><option value="habis" th:selected="${ketersediaanTerpilih == 'habis'}">Tidak tersedia</option></select></label>
+          <button class="add-book-button" id="addBookButton" type="button"><i class="bi bi-journal-plus"></i> Tambah buku</button>
+        </form>
+        <div class="table-scroll"><table class="book-management-table"><thead><tr><th>Buku</th><th>ISBN</th><th>Kategori</th><th>Tahun</th><th>Lokasi rak</th><th>Stok</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr th:each="b : ${daftarBuku}">
+              <td><div class="book-cell"><img th:src="${b['cover_url'] != null ? b['cover_url'] : 'https://placehold.co/60x90?text=Buku'}" alt="Cover buku"><span><strong th:text="${b['judul']}">Judul Buku</strong><small th:text="${b['penulis']}">Penulis</small></span></div></td>
+              <td th:text="${b['isbn'] ?: '-'}">ISBN</td><td><span class="category-pill" th:text="${b['kategori'] ?: '-'}">Kategori</span></td>
+              <td th:text="${b['tahun_terbit'] ?: '-'}">2020</td><td th:text="${b['lokasi_rak'] ?: '-'}">Rak</td>
+              <td><span class="stock-pill" th:classappend="${b['stok_tersedia'] != null and b['stok_tersedia'] > 0} ? ' in-stock' : ' out-stock'"><i th:class="${b['stok_tersedia'] != null and b['stok_tersedia'] > 0} ? 'bi bi-check-circle' : 'bi bi-x-circle'"></i><span th:if="${b['stok_tersedia'] != null and b['stok_tersedia'] > 0}" th:text="${'Tersedia (' + b['stok_tersedia'] + ')'}">Tersedia</span><span th:unless="${b['stok_tersedia'] != null and b['stok_tersedia'] > 0}">Tidak tersedia</span></span></td>
+              <td><div class="book-actions">
+                <button type="button" class="icon-action edit-action" title="Edit buku" th:attr="data-id=${b['id_buku']},data-judul=${b['judul']},data-penulis=${b['penulis']},data-penerbit=${b['penerbit']},data-isbn=${b['isbn']},data-nomor=${b['nomor_panggil']},data-kategori=${b['kategori']},data-tahun=${b['tahun_terbit']},data-stok=${b['stok_tersedia']},data-rak=${b['lokasi_rak']},data-cover=${b['cover_url']}" data-action="edit-book"><i class="bi bi-pencil"></i></button>
+                <form method="post" th:action="@{'/admin/buku/' + ${b['id_buku']} + '/hapus'}" onsubmit="return confirm('Hapus buku ini? Tindakan ini tidak dapat dibatalkan.')"><button type="submit" class="icon-action delete-action" title="Hapus buku"><i class="bi bi-trash3"></i></button></form>
+              </div></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(daftarBuku)}"><td colspan="7" class="empty-state"><i class="bi bi-inbox"></i><strong>Buku tidak ditemukan</strong><span>Belum ada buku pada filter yang dipilih.</span></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+    </main>
+  </section>
+</div>
+
+<div class="book-modal-backdrop" id="bookModal" aria-hidden="true">
+ <section class="book-edit-modal" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+  <button type="button" class="book-modal-close" data-close-book-modal aria-label="Tutup"><i class="bi bi-x-lg"></i></button>
+  <h2 id="bookModalTitle">Tambah buku</h2><p class="book-modal-subtitle">Isi data buku sesuai catatan koleksi perpustakaan.</p>
+  <form id="bookForm" method="post" enctype="multipart/form-data" action="/admin/buku/tambah">
+   <div class="book-form-grid">
+    <label class="full-field">Judul <b>*</b><input name="judul" id="fJudul" required maxlength="200"></label>
+    <label>Penulis <b>*</b><input name="penulis" id="fPenulis" required maxlength="150"></label>
+    <label>Penerbit<input name="penerbit" id="fPenerbit" maxlength="150"></label>
+    <label>ISBN <b>*</b><input name="isbn" id="fIsbn" required maxlength="30"></label>
+    <label>Nomor panggil<input name="nomor_panggil" id="fNomor" maxlength="60"></label>
+    <label>Kategori / genre <b>*</b><select name="kategori" id="fKategori" required><option value="">Pilih kategori</option><option th:each="kat : ${daftarKategori}" th:value="${kat}" th:text="${kat}"></option><option value="Lainnya">Lainnya</option></select></label>
+    <label>Tahun terbit <b>*</b><input type="number" name="tahun_terbit" id="fTahun" min="1" max="2100" required></label>
+    <label>Stok tersedia <b>*</b><input type="number" name="stok_tersedia" id="fStok" min="0" required></label>
+    <label>Lokasi rak<input name="lokasi_rak" id="fRak" maxlength="60"><small>Kosongkan jika lokasi belum diketahui.</small></label>
+    <div class="full-field"><label>Cover buku<input type="file" name="cover_file" id="fCover" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG, WebP · maksimal 5 MB. Kosongkan jika tidak ingin mengganti cover.</small></label><img id="coverPreview" alt="Preview cover" hidden style="max-width:120px;max-height:170px;object-fit:contain;margin-top:10px"><small id="coverError" role="alert"></small></div>
+   </div>
+   <div class="book-modal-footer"><button type="button" class="secondary-button" data-close-book-modal>Batal</button><button type="submit" class="approve-button" id="bookSubmit">Simpan buku</button></div>
+  </form>
+ </section>
+</div>
+<script>
+(function () {
+  function initBookManagement() {
+    // Dropdown profil pustakawan
+    window.toggleLibrarianMenu = function (button) {
+      const wrap = button.closest('.librarian-profile-wrap');
+      const opened = wrap.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(opened));
+    };
+    document.addEventListener('click', function (event) {
+      document.querySelectorAll('.librarian-profile-wrap.open').forEach(function (wrap) {
+        if (!wrap.contains(event.target)) {
+          wrap.classList.remove('open');
+          const trigger = wrap.querySelector('.librarian-profile');
+          if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+
+    // Filter kategori dan ketersediaan: submit form GET dengan kedua nilai filter.
+    const filterForm = document.querySelector('.book-filter-bar');
+    ['filterKategori', 'filterKetersediaan'].forEach(function (id) {
+      const control = document.getElementById(id);
+      if (control && filterForm) control.addEventListener('change', function () { filterForm.submit(); });
+    });
+
+    const modal = document.getElementById('bookModal');
+    const form = document.getElementById('bookForm');
+    if (!modal || !form) return;
+
+    const fields = {
+      judul: 'fJudul', penulis: 'fPenulis', penerbit: 'fPenerbit',
+      isbn: 'fIsbn', nomor: 'fNomor', kategori: 'fKategori',
+      tahun: 'fTahun', stok: 'fStok', rak: 'fRak'
+    };
+
+    const file = document.getElementById('fCover');
+    const preview = document.getElementById('coverPreview');
+    const error = document.getElementById('coverError');
+    let objectUrl = null, oldCover = '';
+    function showCover(url) {
+      if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+      preview.hidden = !url;
+      if (url) preview.src = url; else preview.removeAttribute('src');
+    }
+    file.addEventListener('change', function () {
+      error.textContent = ''; file.setCustomValidity('');
+      const selected = file.files[0];
+      if (!selected) { showCover(oldCover); return; }
+      if (!['image/jpeg','image/png','image/webp'].includes(selected.type) || selected.size > 5*1024*1024) {
+        error.textContent = 'Pilih JPG, PNG atau WebP maksimal 5 MB.';
+        file.setCustomValidity(error.textContent); showCover(oldCover); return;
+      }
+      const url = URL.createObjectURL(selected); showCover(url); objectUrl = url;
+    });
+    function closeModal() {
+      showCover('');
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('book-modal-open');
+      document.body.style.overflow = '';
+    }
+
+    function openModal(mode, button) {
+      form.reset();
+      const editing = mode === 'edit';
+      oldCover = editing ? (button.dataset.cover || '') : '';
+      file.setCustomValidity(''); error.textContent = ''; showCover(oldCover);
+      document.getElementById('bookModalTitle').textContent = editing ? 'Edit buku' : 'Tambah buku';
+      document.getElementById('bookSubmit').textContent = editing ? 'Simpan perubahan' : 'Simpan buku';
+      form.action = editing ? '/admin/buku/' + encodeURIComponent(button.dataset.id) + '/edit' : '/admin/buku/tambah';
+
+      if (editing) {
+        const data = button.dataset;
+        Object.keys(fields).forEach(function (key) {
+          const input = document.getElementById(fields[key]);
+          const value = data[key] || '';
+          // Pastikan kategori lama tetap bisa dipilih meski sudah tidak ada di daftar kategori.
+          if (key === 'kategori' && value && !Array.from(input.options).some(o => o.value === value)) {
+            input.add(new Option(value, value));
+          }
+          input.value = value;
+        });
+      }
+
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('book-modal-open');
+      document.body.style.overflow = 'hidden';
+      window.setTimeout(function () { document.getElementById('fJudul').focus(); }, 0);
+    }
+
+    const addButton = document.getElementById('addBookButton');
+    if (addButton) addButton.addEventListener('click', function () { openModal('add'); });
+    document.querySelectorAll('[data-action="edit-book"]').forEach(function (button) {
+      button.addEventListener('click', function () { openModal('edit', button); });
+    });
+    document.querySelectorAll('[data-close-book-modal]').forEach(function (button) {
+      button.addEventListener('click', closeModal);
+    });
+    modal.addEventListener('click', function (event) { if (event.target === modal) closeModal(); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBookManagement);
+  else initBookManagement();
+})();
+</script>
+</body></html>

@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${buku['judul']} + ' | BUKU-IN'">
+        Detail Buku | BUKU-IN
+    </title>
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- CSS khusus detail buku -->
+    <link rel="stylesheet" th:href="@{/css/detail-buku.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar-common.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar('katalog')}"></div>
+
+<main class="detail-container">
+
+    <!-- BREADCRUMB -->
+    <div class="breadcrumb">
+
+        <a href="/katalog">Katalog Buku</a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <span th:text="${buku['judul']}">
+            Judul Buku
+        </span>
+
+    </div>
+
+
+    <!-- DETAIL CONTENT -->
+    <section class="detail-content">
+
+        <!-- BOOK COVER -->
+        <div class="cover-container">
+
+            <img
+                th:src="${buku['cover_url'] != null and !#strings.isEmpty(buku['cover_url'])
+                    ? buku['cover_url']
+                    : 'https://placehold.co/400x600?text=Cover+Buku'}"
+                th:alt="${buku['judul']}"
+                class="book-cover">
+
+        </div>
+
+
+        <!-- BOOK INFORMATION -->
+        <div class="book-information">
+
+            <!-- CATEGORY -->
+            <span class="category-badge"
+                  th:text="${buku['kategori']}">
+                Fiksi
+            </span>
+
+
+            <!-- TITLE -->
+            <h1 th:text="${buku['judul']}">
+                Laskar Pelangi
+            </h1>
+
+
+            <!-- AUTHOR -->
+            <p class="author"
+               th:text="${buku['penulis']}">
+                Andrea Hirata
+            </p>
+
+
+            <!-- AVAILABILITY AND LOCATION -->
+            <div class="book-status">
+
+                <span th:if="${buku['stok_tersedia'] != null and buku['stok_tersedia'] > 0}"
+                      class="availability available">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    Tersedia
+
+                    (<span th:text="${buku['stok_tersedia']}">3</span>)
+
+                </span>
+
+
+                <span th:unless="${buku['stok_tersedia'] != null and buku['stok_tersedia'] > 0}"
+                      class="availability unavailable">
+
+                    <i class="bi bi-x-circle"></i>
+
+                    Tidak tersedia
+
+                </span>
+
+
+                <span class="location">
+
+                    <i class="bi bi-geo-alt"></i>
+
+                    <span th:text="${buku['lokasi_rak'] != null
+                        ? 'Rak ' + buku['lokasi_rak']
+                        : 'Lokasi belum tersedia'}">
+
+                        Rak A-01
+
+                    </span>
+
+                </span>
+
+            </div>
+
+
+            <!-- DESCRIPTION -->
+            <p class="description"
+               th:text="${buku['deskripsi'] != null and !#strings.isEmpty(buku['deskripsi'])
+                   ? buku['deskripsi']
+                   : 'Belum ada deskripsi untuk buku ini.'}">
+
+                Deskripsi buku.
+
+            </p>
+
+
+            <!-- BOOK DETAILS -->
+            <div class="metadata-card">
+
+
+                <!-- ISBN -->
+                <div class="metadata-item">
+
+                    <div class="metadata-label">
+                        <i class="bi bi-hash"></i>
+                        ISBN
+                    </div>
+
+                    <div class="metadata-value"
+                         th:text="${buku['isbn'] != null ? buku['isbn'] : '-'}">
+
+                        978-602-00000-01-1
+
+                    </div>
+
+                </div>
+
+
+                <!-- PUBLISHER -->
+                <div class="metadata-item">
+
+                    <div class="metadata-label">
+                        <i class="bi bi-bar-chart"></i>
+                        Penerbit
+                    </div>
+
+                    <div class="metadata-value"
+                         th:text="${buku['penerbit'] != null ? buku['penerbit'] : '-'}">
+
+                        Bentang Pustaka
+
+                    </div>
+
+                </div>
+
+
+                <!-- PUBLICATION YEAR -->
+                <div class="metadata-item">
+
+                    <div class="metadata-label">
+                        <i class="bi bi-calendar3"></i>
+                        Tahun terbit
+                    </div>
+
+                    <div class="metadata-value"
+                         th:text="${buku['tahun_terbit'] != null ? buku['tahun_terbit'] : '-'}">
+
+                        2005
+
+                    </div>
+
+                </div>
+
+
+                <!-- CALL NUMBER -->
+                <div class="metadata-item">
+
+                    <div class="metadata-label">
+                        <i class="bi bi-hash"></i>
+                        Nomor panggil
+                    </div>
+
+                    <div class="metadata-value">
+                        Belum tersedia
+                    </div>
+
+                </div>
+
+
+                <!-- SHELF LOCATION -->
+                <div class="metadata-item">
+
+                    <div class="metadata-label">
+                        <i class="bi bi-geo-alt"></i>
+                        Lokasi rak
+                    </div>
+
+                    <div class="metadata-value"
+                         th:text="${buku['lokasi_rak'] != null
+                            ? 'Rak ' + buku['lokasi_rak']
+                            : '-'}">
+
+                        Rak A-01
+
+                    </div>
+
+                </div>
+
+
+                <!-- AVAILABLE STOCK -->
+                <div class="metadata-item">
+
+                    <div class="metadata-label">
+                        <i class="bi bi-book"></i>
+                        Stok tersedia
+                    </div>
+
+                    <div class="metadata-value"
+                         th:text="${buku['stok_tersedia'] != null
+                            ? buku['stok_tersedia']
+                            : 0}">
+
+                        3
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTION BUTTONS -->
+            <div class="action-card">
+
+
+                <!-- BORROW BUTTON -->
+                <a th:if="${buku['stok_tersedia'] != null and buku['stok_tersedia'] > 0}"
+                   th:href="@{/peminjaman/ajukan/{id}(id=${buku['id_buku']})}"
+                   class="borrow-button">
+
+                    <i class="bi bi-clipboard-check"></i>
+
+                    Ajukan peminjaman
+
+                </a>
+
+
+                <!-- UNAVAILABLE BUTTON -->
+                <span th:unless="${buku['stok_tersedia'] != null and buku['stok_tersedia'] > 0}"
+                      class="borrow-button disabled">
+
+                    <i class="bi bi-clipboard-check"></i>
+
+                    Stok habis
+
+                </span>
+
+
+                <!-- BACK BUTTON -->
+                <a href="/katalog" class="back-link">
+
+                    Kembali ke katalog
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

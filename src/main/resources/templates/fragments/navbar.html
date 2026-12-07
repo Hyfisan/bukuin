@@ -1,0 +1,54 @@
+<nav class="buku-navbar" th:fragment="navbar(active)" xmlns:th="http://www.thymeleaf.org">
+  <div class="buku-nav-inner">
+    <a href="/" class="buku-logo"><i class="bi bi-book-half"></i><span>BUKU-IN</span></a>
+    <div class="buku-nav-links">
+      <a href="/" th:classappend="${active == 'beranda'} ? ' active' : ''">Beranda</a>
+      <a href="/katalog" th:classappend="${active == 'katalog'} ? ' active' : ''">Katalog Buku</a>
+      <a href="/informasi" th:classappend="${active == 'informasi'} ? ' active' : ''">Informasi Umum</a>
+    </div>
+    <div class="buku-nav-account">
+      <div th:if="${session.loginRole == 'MEMBER'}" class="buku-notif" id="bukuNotif">
+        <button type="button" id="notifToggle" class="notif-bell" aria-label="Notifikasi" aria-expanded="false" aria-controls="notifPanel"><i class="bi bi-bell"></i><span id="notifCount" hidden></span></button>
+        <section id="notifPanel" class="notif-panel" hidden aria-label="Notifikasi">
+          <header><strong>Notifikasi</strong><button type="button" id="notifRead">Tandai semua dibaca</button></header>
+          <div id="notifList" class="notif-list" aria-live="polite">Memuat notifikasi…</div>
+        </section>
+      </div>
+      <div th:if="${session.loginRole != null}" class="buku-profile-menu">
+        <button type="button" class="buku-user buku-profile-trigger" aria-expanded="false" onclick="toggleBukuProfile(this)">
+          <span class="buku-avatar" th:text="${session.loginRole == 'LIBRARIAN' ? 'SA' : (session.loginUsername != null ? #strings.substring(session.loginUsername,0,2) : 'RM')}">SA</span>
+          <span class="buku-user-label">
+            <strong th:text="${session.loginDisplayName != null ? session.loginDisplayName : (session.loginRole == 'LIBRARIAN' ? 'Pustakawan' : 'Profil')}">Nama</strong>
+            <small th:if="${session.loginRole == 'LIBRARIAN'}">Pustakawan · PST-001</small>
+            <small th:if="${session.loginRole == 'MEMBER'}">Anggota</small>
+          </span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="buku-profile-dropdown">
+          <div class="buku-dropdown-caption" th:text="${session.loginRole == 'LIBRARIAN' ? 'Panel pustakawan' : 'Akun anggota'}">Akun</div>
+          <a th:if="${session.loginRole == 'MEMBER'}" href="/profil"><i class="bi bi-person"></i> Profil saya</a>
+          <a th:if="${session.loginRole == 'LIBRARIAN'}" href="/admin/peminjaman"><i class="bi bi-clipboard-check"></i> Verifikasi peminjaman</a>
+          <form method="post" action="/logout"><button type="submit"><i class="bi bi-box-arrow-right"></i> Keluar</button></form>
+        </div>
+      </div>
+      <a th:if="${session.loginRole == null}" href="/login" class="buku-user"><span>Masuk</span><i class="bi bi-chevron-down"></i></a>
+    </div>
+  </div>
+  <script>
+    function toggleBukuProfile(button) {
+      const menu = button.closest('.buku-profile-menu');
+      const isOpen = menu.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(isOpen));
+    }
+    document.addEventListener('click', function(event) {
+      document.querySelectorAll('.buku-profile-menu.open').forEach(function(menu) {
+        if (!menu.contains(event.target)) {
+          menu.classList.remove('open');
+          const trigger = menu.querySelector('.buku-profile-trigger');
+          if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+  </script>
+  <script th:src="@{/js/notifikasi.js}" defer></script>
+</nav>

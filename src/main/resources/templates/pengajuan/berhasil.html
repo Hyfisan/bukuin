@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html lang="id"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengajuan Berhasil - BUKU-IN</title>
+    <link rel="stylesheet" th:href="@{/css/pengajuan.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar-common.css}">
+</head>
+
+<body>
+<div th:replace="~{fragments/navbar :: navbar('')}"></div>
+    <main class="main-container"
+          style="max-width:650px;margin:100px auto;text-align:center;">
+
+        <div style="font-size:65px;color:#23834c;">
+            ✓
+        </div>
+
+        <h1>Pengajuan Berhasil!</h1>
+
+        <p style="margin:15px 0;color:#64758d;">
+            Pengajuan peminjaman buku kamu berhasil dikirim
+            dan sedang menunggu verifikasi pustakawan.
+        </p>
+
+        <a href="/"
+           class="add-book-button"
+           style="display:inline-block;margin-top:20px;">
+           Kembali ke Beranda
+        </a>
+
+    </main>
+</body>
+</html>

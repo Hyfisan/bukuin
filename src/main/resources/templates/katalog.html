@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog Buku | BUKU-IN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/css/navbar-common.css}"><link rel="stylesheet" th:href="@{/css/katalog.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('katalog')}"></div>
+<main class="catalog-container">
+  <header class="catalog-heading"><h1>Katalog Buku</h1><p>Telusuri koleksi Perpustakaan Cinta Baca. Ketersediaan mengikuti data sistem terbaru.</p></header>
+  <form class="filter-panel" method="get" action="/katalog">
+    <div class="filter-field"><label for="kategori">Kategori</label><select id="kategori" name="kategori" onchange="this.form.submit()"><option value="semua" th:selected="${kategoriTerpilih == 'semua'}">Semua kategori</option><option th:each="kat : ${daftarKategori}" th:value="${kat}" th:text="${kat}" th:selected="${#strings.equalsIgnoreCase(kategoriTerpilih,kat)}"></option></select></div>
+    <div class="filter-field"><label for="ketersediaan">Ketersediaan</label><select id="ketersediaan" name="ketersediaan" onchange="this.form.submit()"><option value="semua" th:selected="${ketersediaanTerpilih == 'semua'}">Semua</option><option value="tersedia" th:selected="${ketersediaanTerpilih == 'tersedia'}">Tersedia</option><option value="habis" th:selected="${ketersediaanTerpilih == 'habis'}">Tidak tersedia</option></select></div>
+  </form>
+  <div class="catalog-count"><span th:text="${#lists.size(daftarBuku)} + ' buku ditemukan'">0 buku ditemukan</span><a href="/katalog">Reset filter</a></div>
+  <section class="book-grid">
+    <article class="book-card" th:each="buku : ${daftarBuku}">
+      <div class="book-cover"><img th:src="${buku['cover_url'] != null and !#strings.isEmpty(buku['cover_url']) ? buku['cover_url'] : 'https://placehold.co/300x450?text=Cover+Buku'}" th:alt="${buku['judul']}"></div>
+      <div class="book-category"><span th:text="${buku['kategori']}">Fiksi</span></div>
+      <h3 th:text="${buku['judul']}">Judul Buku</h3>
+      <p class="book-author" th:text="${buku['penulis']}">Nama Penulis</p>
+      <div th:if="${buku['stok_tersedia'] != null and buku['stok_tersedia'] > 0}" class="availability available"><i class="bi bi-check-circle"></i><span>Tersedia (<span th:text="${buku['stok_tersedia']}">3</span>)</span></div>
+      <div th:unless="${buku['stok_tersedia'] != null and buku['stok_tersedia'] > 0}" class="availability unavailable"><i class="bi bi-x-circle"></i><span>Tidak tersedia</span></div>
+      <div class="book-location"><i class="bi bi-geo-alt"></i><span th:text="${buku['lokasi_rak'] != null ? 'Rak ' + buku['lokasi_rak'] : 'Lokasi belum tersedia'}">Rak A-01</span></div>
+      <a th:href="@{/buku/{id}(id=${buku['id_buku']})}" class="detail-link">Lihat detail <i class="bi bi-arrow-right"></i></a>
+    </article>
+    <div th:if="${#lists.isEmpty(daftarBuku)}" class="empty-collection"><i class="bi bi-book"></i><h3>Buku tidak ditemukan</h3><p>Coba ubah filter kategori atau ketersediaan.</p></div>
+  </section>
+</main>
+</body></html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${judulHalaman} + ' | BUKU-IN'">Panel Pustakawan | BUKU-IN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="librarian-shell">
+  <aside class="librarian-sidebar">
+    <a class="librarian-brand" href="/admin/peminjaman"><i class="bi bi-book-half"></i><span><strong>BUKU-IN</strong><small>Panel pustakawan</small></span></a>
+    <div class="sidebar-label">MENU</div>
+    <nav class="librarian-menu">
+      <a href="/admin/buku" class="menu-link" th:classappend="${menuAktif == 'buku'} ? ' active' : ''"><i class="bi bi-book"></i><span>Kelola Buku</span></a>
+      <a href="/admin/peminjaman" class="menu-link"><i class="bi bi-clipboard-check"></i><span>Verifikasi Pengajuan</span></a>
+      <a href="/admin/kelola-peminjaman" class="menu-link" th:classappend="${menuAktif == 'peminjaman'} ? ' active' : ''"><i class="bi bi-clipboard-data"></i><span>Kelola Peminjaman</span></a>
+    </nav>
+    <form class="sidebar-logout" method="post" action="/logout"><button type="submit"><i class="bi bi-box-arrow-left"></i> Keluar</button></form>
+  </aside>
+  <section class="librarian-main">
+    <header class="librarian-topbar">
+      <h1 th:text="${judulHalaman}">Kelola Buku</h1>
+      <div class="librarian-profile-wrap">
+        <button type="button" class="librarian-profile" onclick="toggleLibrarianMenu(this)" aria-expanded="false"><span class="librarian-avatar">SA</span><span class="librarian-profile-text"><strong>Sari Anggraini</strong><small>Pustakawan · PST-001</small></span><i class="bi bi-chevron-down"></i></button>
+        <div class="librarian-profile-dropdown"><span>Akun pustakawan</span><form method="post" action="/logout"><button type="submit"><i class="bi bi-box-arrow-right"></i> Keluar</button></form></div>
+      </div>
+    </header>
+    <main class="admin-container"><section class="table-card" style="padding:36px;background:#fff"><div style="display:flex;align-items:flex-start;gap:18px"><i class="bi bi-info-circle" style="font-size:28px;color:#14509b"></i><div><h2 style="margin:0 0 8px" th:text="${judulHalaman}">Halaman</h2><p style="margin:0;color:#71829b" th:text="${pesanHalaman}">Fitur belum tersedia.</p></div></div></section></main>
+  </section>
+</div>
+<script>
+function toggleLibrarianMenu(button){const wrap=button.closest('.librarian-profile-wrap');const open=wrap.classList.toggle('open');button.setAttribute('aria-expanded',String(open));}
+document.addEventListener('click',e=>document.querySelectorAll('.librarian-profile-wrap.open').forEach(w=>{if(!w.contains(e.target)){w.classList.remove('open');w.querySelector('button').setAttribute('aria-expanded','false');}}));
+</script>
+</body></html>

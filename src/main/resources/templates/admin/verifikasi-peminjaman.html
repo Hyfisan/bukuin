@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verifikasi Peminjaman | BUKU-IN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+
+</head>
+<body class="librarian-page">
+<div class="librarian-shell">
+  <aside class="librarian-sidebar">
+    <a class="librarian-brand" href="/admin/peminjaman"><i class="bi bi-book-half"></i><span><strong>BUKU-IN</strong><small>Panel pustakawan</small></span></a>
+    <div class="sidebar-label">MENU</div>
+    <nav class="librarian-menu">
+      <a href="/admin/buku" class="menu-link"><i class="bi bi-book"></i><span>Kelola Buku</span></a>
+      <a href="/admin/peminjaman" class="menu-link active"><i class="bi bi-clipboard-check"></i><span>Verifikasi Pengajuan</span><b th:if="${!#lists.isEmpty(daftarPengajuan)}" th:text="${#lists.size(daftarPengajuan)}">5</b></a>
+      <a href="/admin/kelola-peminjaman" class="menu-link"><i class="bi bi-clipboard-data"></i><span>Kelola Peminjaman</span></a>
+    </nav>
+    <form class="sidebar-logout" method="post" action="/logout"><button type="submit"><i class="bi bi-box-arrow-left"></i> Keluar</button></form>
+  </aside>
+  <section class="librarian-main">
+    <header class="librarian-topbar">
+      <h1>Verifikasi Peminjaman</h1>
+      <div class="librarian-profile-wrap">
+        <button type="button" class="librarian-profile" onclick="toggleLibrarianMenu(this)" aria-expanded="false">
+          <span class="librarian-avatar">SA</span><span class="librarian-profile-text"><strong>Sari Anggraini</strong><small>Pustakawan · PST-001</small></span><i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="librarian-profile-dropdown"><span>Akun pustakawan</span><form method="post" action="/logout"><button type="submit"><i class="bi bi-box-arrow-right"></i> Keluar</button></form></div>
+      </div>
+    </header>
+    <main class="admin-container">
+      <div class="page-heading"><p>Periksa pengajuan anggota sebelum menyetujui peminjaman.</p></div>
+  <div th:if="${success}" class="alert success" th:text="${success}"></div>
+  <div th:if="${error}" class="alert error" th:text="${error}"></div>
+  <div class="info-banner"><i class="bi bi-info-circle"></i><span>Satu stok buku akan dikurangi otomatis ketika pengajuan disetujui. Jika ditolak, stok tidak berubah.</span></div>
+  <section class="table-card">
+    <div class="table-scroll"><table>
+      <thead><tr><th>Anggota</th><th>Buku</th><th>Tgl pengajuan</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <tr th:each="item : ${daftarPengajuan}">
+          <td><div class="member-cell"><span class="member-avatar" th:text="${#strings.substring(item['nama_lengkap'],0,1)}">N</span><div><strong th:text="${item['nama_lengkap']}">Nama Anggota</strong><small th:text="${'AGT-' + #numbers.formatInteger(item['id_pengguna'],4)}">AGT-0001</small></div></div></td>
+          <td><div class="book-cell"><img th:src="${item['cover_url'] != null ? item['cover_url'] : 'https://placehold.co/60x90?text=Buku'}" alt="Cover"><span th:text="${item['buku']}">Judul Buku</span></div></td>
+          <td th:text="${item['tanggal_pengajuan_tampil']}">24 Nov 2026</td>
+          <td><span class="pending-pill"><i class="bi bi-clock"></i> Menunggu Verifikasi</span></td>
+          <td><button class="inspect-button" type="button" th:attr="data-id=${item['id_pengajuan']}" onclick="openDetail(this.dataset.id)">Periksa pengajuan</button></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(daftarPengajuan)}"><td colspan="5" class="empty-state"><i class="bi bi-inbox"></i><strong>Belum ada pengajuan</strong><span>Pengajuan baru dari anggota akan muncul di sini.</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+    </main>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="detailModal" aria-hidden="true">
+ <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <button class="modal-close" type="button" onclick="closeDetail()" aria-label="Tutup"><i class="bi bi-x-lg"></i></button>
+  <h2 id="modalTitle">Detail pengajuan peminjaman</h2><p class="modal-subtitle">Periksa data anggota dan ketersediaan buku.</p>
+  <div id="modalBooks" class="modal-books"></div>
+  <div class="detail-grid">
+   <div><label>Anggota</label><strong id="detailMember">—</strong></div>
+   <div><label>Status keanggotaan</label><strong><span class="active-pill">Aktif</span></strong></div>
+   <div><label>Tanggal pengajuan</label><strong id="detailDate">—</strong></div>
+   <div><label>Kuota aktif anggota</label><strong id="detailQuota">—</strong></div>
+  </div>
+  <div id="stockMessage" class="stock-message"><i class="bi bi-check-circle"></i><div><strong>Pemeriksaan ketersediaan</strong><p>Memeriksa stok buku...</p></div></div>
+  <div class="modal-actions">
+   <button class="secondary-button" type="button" onclick="closeDetail()">Tutup</button>
+   <form id="rejectForm" method="post"><button class="reject-button" type="submit"><i class="bi bi-x-lg"></i> Tolak</button></form>
+   <form id="approveForm" method="post"><button class="approve-button" id="approveButton" type="submit"><i class="bi bi-check-lg"></i> Setujui</button></form>
+  </div>
+ </section>
+</div>
+<dialog id="verifyConfirm" class="loan-confirm"><h2>Konfirmasi pengajuan</h2><p id="verifyMessage"></p><div class="modal-actions"><button type="button" class="secondary-button" onclick="document.getElementById('verifyConfirm').close()">Batal</button><button type="button" class="approve-button" id="verifyYes">Ya, Konfirmasi</button></div></dialog><script>
+let pendingForm;
+['approveForm','rejectForm'].forEach(id=>document.getElementById(id).addEventListener('submit',e=>{e.preventDefault();pendingForm=e.currentTarget;document.getElementById('verifyMessage').textContent=id==='approveForm'?'Apakah Anda yakin ingin menyetujui pengajuan ini?':'Apakah Anda yakin ingin menolak pengajuan ini?';document.getElementById('verifyConfirm').showModal();}));
+document.getElementById('verifyYes').addEventListener('click',()=>{if(pendingForm)pendingForm.submit();});
+
+function toggleLibrarianMenu(button) {
+  const wrap = button.closest('.librarian-profile-wrap');
+  const open = wrap.classList.toggle('open');
+  button.setAttribute('aria-expanded', String(open));
+}
+document.addEventListener('click', e => {
+  document.querySelectorAll('.librarian-profile-wrap.open').forEach(wrap => {
+    if (!wrap.contains(e.target)) { wrap.classList.remove('open'); wrap.querySelector('button').setAttribute('aria-expanded','false'); }
+  });
+});
+const modal = document.getElementById('detailModal');
+const fmtDate = value => value ? new Date(value).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+async function openDetail(id) {
+  try {
+    const response = await fetch(`/admin/peminjaman/${id}/detail`);
+    if (!response.ok) throw new Error('Detail pengajuan tidak dapat dimuat.');
+    const data = await response.json(); const p = data.pengajuan; const books = data.buku;
+    document.getElementById('detailMember').textContent = `${p.nama_lengkap} (AGT-${String(p.id_pengguna).padStart(4,'0')})`;
+    document.getElementById('detailDate').textContent = (p.tanggal_pengajuan_tampil || '—');
+    document.getElementById('detailQuota').textContent = `${p.kuota_aktif} dari 4 buku`;
+    const container = document.getElementById('modalBooks'); container.replaceChildren();
+    books.forEach(book => {
+      const card = document.createElement('div'); card.className = 'modal-book';
+      const img = document.createElement('img'); img.src = book.cover_url || 'https://placehold.co/80x120?text=Buku'; img.alt = 'Cover buku';
+      const info = document.createElement('div'); const title = document.createElement('strong'); title.textContent = book.judul;
+      const meta = document.createElement('span'); meta.textContent = `${book.penulis} · ${book.kategori}`;
+      const isbn = document.createElement('small'); isbn.textContent = `ISBN ${book.isbn || '—'} · Rak ${book.lokasi_rak || '—'} · Stok tersisa: ${book.stok_tersedia}`;
+      info.append(title,meta,isbn); card.append(img,info); container.append(card);
+    });
+    const total = books.length; const enough = books.every(b => Number(b.stok_tersedia) > 0);
+    const message = document.querySelector('#stockMessage p');
+    message.textContent = enough ? `Stok tersedia untuk ${total} buku dalam pengajuan ini. Stok akan dikurangi setelah disetujui.` : 'Ada buku yang stoknya habis. Pengajuan ini tidak dapat disetujui.';
+    document.getElementById('stockMessage').classList.toggle('warning', !enough);
+    document.getElementById('approveButton').disabled = !enough;
+    document.getElementById('approveForm').action = `/admin/peminjaman/${id}/setujui`;
+    document.getElementById('rejectForm').action = `/admin/peminjaman/${id}/tolak`;
+    modal.classList.add('show'); modal.setAttribute('aria-hidden','false');
+  } catch (e) { alert(e.message); }
+}
+function closeDetail(){ modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); }
+modal.addEventListener('click',e=>{if(e.target===modal)closeDetail();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();});
+
+</script>
+</body></html>

@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BUKU-IN | Perpustakaan Online</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar-common.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar('beranda')}"></div>
+
+<!-- ================= HERO SECTION ================= -->
+
+<section class="hero-section">
+
+    <div class="hero-container">
+
+        <div class="hero-content">
+
+            <p class="welcome-text">Selamat Datang</p>
+
+            <h1>
+                Temukan buku, cek
+                ketersediaan, dan ajukan
+                peminjaman.
+            </h1>
+
+            <p class="hero-description">
+                Telusuri koleksi Perpustakaan Cinta Baca,
+                lihat lokasi rak, lalu ajukan peminjaman
+                secara online untuk diverifikasi pustakawan.
+            </p>
+            <a href="/katalog" class="detail-link" style="display:inline-flex;margin-top:8px">Jelajahi katalog <i class="bi bi-arrow-right"></i></a>
+
+            <!-- SEARCH FORM -->
+
+           
+
+            <!-- CATEGORY BUTTONS -->
+
+           
+
+        </div>
+
+
+        <!-- HERO IMAGE -->
+
+        <div class="hero-image">
+
+            <img
+                src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1000"
+                alt="Rak buku perpustakaan">
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= KOLEKSI TERBARU ================= -->
+
+<section class="collection-section" id="koleksi">
+
+    <div class="collection-container">
+
+        <div class="section-header">
+
+            <h2>Koleksi Terbaru</h2>
+
+
+        </div>
+
+
+        <!-- BOOK CARDS -->
+
+        <div class="book-grid">
+
+            <div class="book-card"
+                 th:each="buku : ${koleksiTerbaru}">
+
+                <!-- BOOK COVER -->
+
+                <div class="book-cover">
+
+                    <img
+                        th:src="${buku['cover_url'] != null and !#strings.isEmpty(buku['cover_url'])
+                            ? buku['cover_url']
+                            : 'https://placehold.co/300x450?text=Cover+Buku'}"
+                        alt="Cover Buku">
+
+                </div>
+
+
+                <!-- BOOK CATEGORY -->
+
+                <div class="book-category">
+
+                    <span th:text="${buku['kategori']}">
+                        Fiksi
+                    </span>
+
+                </div>
+
+
+                <!-- BOOK TITLE -->
+
+                <h3 th:text="${buku['judul']}">
+                    Judul Buku
+                </h3>
+
+
+                <!-- BOOK AUTHOR -->
+
+                <p class="book-author"
+                   th:text="${buku['penulis']}">
+                    Nama Penulis
+                </p>
+
+
+                <!-- AVAILABILITY STATUS -->
+
+                <div th:if="${buku['stok_tersedia'] > 0}"
+                     class="availability available">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    <span>
+                        Tersedia (
+                        <span th:text="${buku['stok_tersedia']}">3</span>
+                        )
+                    </span>
+
+                </div>
+
+
+                <div th:unless="${buku['stok_tersedia'] > 0}"
+                     class="availability unavailable">
+
+                    <i class="bi bi-x-circle"></i>
+
+                    <span>Tidak tersedia</span>
+
+                </div>
+
+
+                <!-- BOOK LOCATION -->
+
+                <div class="book-location">
+
+                    <i class="bi bi-geo-alt"></i>
+
+                    <span th:text="${buku['lokasi_rak'] != null
+                        ? 'Rak ' + buku['lokasi_rak']
+                        : 'Lokasi belum tersedia'}">
+                        Rak A-01
+                    </span>
+
+                </div>
+
+
+                <!-- DETAIL BUTTON -->
+
+                <a th:href="@{/buku/{id}(id=${buku['id_buku']})}"
+                   class="detail-link">
+
+                    Lihat detail
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+
+            <!-- EMPTY DATA -->
+
+            <div th:if="${#lists.isEmpty(koleksiTerbaru)}"
+                 class="empty-collection">
+
+                <i class="bi bi-book"></i>
+
+                <h3>Belum Ada Koleksi Buku</h3>
+
+                <p>Koleksi buku akan ditampilkan di sini.</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="footer">
+
+    <div class="footer-container">
+
+        <div class="footer-logo">
+            <i class="bi bi-book-half"></i>
+            BUKU-IN
+        </div>
+
+        <p>
+            Temukan buku favoritmu dan nikmati
+            kemudahan layanan perpustakaan online.
+        </p>
+
+        <span>
+            © 2026 BUKU-IN. All Rights Reserved.
+        </span>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,340 @@
+
+/* ==============================
+   GENERAL
+================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f7fc;
+    color: #172b46;
+}
+
+.detail-container {
+    width: 100%;
+    padding: 10px 39px 40px;
+}
+
+/* ==============================
+   BREADCRUMB
+================================ */
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 42px;
+    font-size: 17px;
+}
+
+.breadcrumb a {
+    text-decoration: none;
+    color: #647995;
+}
+
+.breadcrumb a:hover {
+    color: #174ca8;
+}
+
+.breadcrumb i {
+    color: #647995;
+    font-size: 13px;
+}
+
+.breadcrumb span {
+    color: #172b46;
+    font-weight: 600;
+}
+
+/* ==============================
+   MAIN DETAIL LAYOUT
+================================ */
+
+.detail-content {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: 60px;
+    align-items: start;
+}
+
+/* ==============================
+   BOOK COVER
+================================ */
+
+.cover-container {
+    width: 100%;
+}
+
+.book-cover {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 11px;
+    display: block;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.10);
+}
+
+/* ==============================
+   BOOK INFORMATION
+================================ */
+
+.book-information {
+    min-width: 0;
+    padding-top: 2px;
+}
+
+.category-badge {
+    display: inline-block;
+    background: #e2f1fc;
+    color: #173653;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+.book-information h1 {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 7px;
+    color: #172b46;
+}
+
+.author {
+    font-size: 23px;
+    color: #526987;
+    margin-bottom: 24px;
+}
+
+/* ==============================
+   AVAILABILITY AND LOCATION
+================================ */
+
+.book-status {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 25px;
+    font-size: 15px;
+}
+
+.available {
+    background: #e6f5e9;
+    color: #175b39;
+}
+
+.unavailable {
+    background: #fde8e8;
+    color: #a52d2d;
+}
+
+.location {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #71839d;
+    font-size: 17px;
+}
+
+/* ==============================
+   DESCRIPTION
+================================ */
+
+.description {
+    font-size: 20px;
+    line-height: 1.55;
+    color: #172b46;
+    margin-bottom: 38px;
+}
+
+/* ==============================
+   METADATA CARD
+================================ */
+
+.metadata-card {
+    background: #ffffff;
+    border: 1px solid #dce4ee;
+    border-radius: 16px;
+    padding: 28px 30px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 25px;
+    row-gap: 25px;
+    margin-bottom: 30px;
+}
+
+.metadata-item {
+    min-width: 0;
+}
+
+.metadata-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #71839d;
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.metadata-label i {
+    font-size: 19px;
+}
+
+.metadata-value {
+    color: #142b49;
+    font-size: 18px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+/* ==============================
+   ACTION CARD
+================================ */
+
+.action-card {
+    background: #ffffff;
+    border: 1px solid #dce4ee;
+    border-radius: 16px;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    gap: 42px;
+    flex-wrap: wrap;
+}
+
+.borrow-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #154eaa;
+    color: #ffffff;
+    padding: 17px 27px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.borrow-button:hover {
+    background: #103e8a;
+}
+
+.borrow-button.disabled {
+    background: #9ba9bc;
+    cursor: not-allowed;
+}
+
+.borrow-button i {
+    font-size: 21px;
+}
+
+.back-link {
+    color: #0645ad;
+    text-decoration: none;
+    font-size: 19px;
+    font-weight: 500;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* ==============================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 1000px) {
+
+    .detail-content {
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 35px;
+    }
+
+    .book-information h1 {
+        font-size: 34px;
+    }
+
+    .metadata-card {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .detail-container {
+        padding: 15px 20px 30px;
+    }
+
+    .breadcrumb {
+        margin-bottom: 25px;
+        font-size: 14px;
+    }
+
+    .detail-content {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .cover-container {
+        max-width: 280px;
+        margin: 0 auto;
+    }
+
+    .book-information h1 {
+        font-size: 32px;
+    }
+
+    .author {
+        font-size: 19px;
+    }
+
+    .description {
+        font-size: 17px;
+    }
+
+    .metadata-card {
+        padding: 22px 18px;
+        gap: 22px 12px;
+    }
+
+    .metadata-label {
+        font-size: 14px;
+    }
+
+    .metadata-value {
+        font-size: 15px;
+    }
+
+    .action-card {
+        padding: 20px;
+        gap: 22px;
+    }
+
+    .borrow-button {
+        width: 100%;
+        font-size: 16px;
+    }
+
+    .back-link {
+        font-size: 16px;
+    }
+
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informasi Umum | BUKU-IN</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/navbar-common.css}">
+    <link rel="stylesheet" th:href="@{/css/informasi.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('informasi')}"></div>
+
+<main class="info-page">
+    <section class="location-card" aria-labelledby="location-title">
+        <div class="location-heading">
+            <span class="location-heading-icon"><i class="bi bi-geo-alt"></i></span>
+            <h1 id="location-title">Lokasi &amp; Kontak</h1>
+        </div>
+
+        <div class="location-content">
+            <div class="contact-details">
+                <div class="detail-group">
+                    <h2>Lokasi</h2>
+                    <address>
+                        Jl. Bogor Baru A. 2 No.17, RT.01/RW.08, Tegal Gundil,<br class="desktop-break">
+                        Kec. Bogor Utara, Kota Bogor, Jawa Barat 16152
+                    </address>
+                </div>
+
+                <div class="detail-group contact-group">
+                    <h2>Kontak</h2>
+                    <div class="contact-actions">
+                        <a class="contact-link" href="tel:+622518354765">
+                            <i class="bi bi-telephone"></i>
+                            <span>(0251) 8354765</span>
+                        </a>
+                        <a class="contact-link" href="mailto:info@cintabaca.org">
+                            <i class="bi bi-envelope"></i>
+                            <span>info@cintabaca.org</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="map-illustration" role="img" aria-label="Ilustrasi peta lokasi Perpustakaan Cinta Baca di Tegal Gundil, Bogor Utara">
+                <div class="map-block block-one"></div>
+                <div class="map-block block-two"></div>
+                <div class="map-block block-three"></div>
+                <div class="map-block block-four"></div>
+                <div class="map-block block-five"></div>
+                <div class="map-block block-six"></div>
+                <div class="map-block block-seven"></div>
+                <div class="map-green-area"><span>Area hijau</span></div>
+                <div class="map-road road-horizontal"></div>
+                <div class="map-road road-vertical-left"></div>
+                <div class="map-road road-vertical-right"></div>
+                <div class="map-river"></div>
+                <span class="map-street street-left">Jl. Bogor Baru</span>
+                <span class="map-street street-right">Tegal Gundil</span>
+                <div class="map-place-label">Perpustakaan Cinta Baca</div>
+                <div class="map-pin"><i class="bi bi-geo-alt-fill"></i></div>
+                <span class="map-caption">Ilustrasi peta</span>
+                <a class="map-open-link"
+                   href="https://www.google.com/maps/search/?api=1&amp;query=Perpustakaan+Cinta+Baca%2C+Jl.+Bogor+Baru+A.+2+No.17%2C+Bogor"
+                   target="_blank" rel="noopener noreferrer">
+                    <i class="bi bi-geo-alt"></i> Buka di Google Maps
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

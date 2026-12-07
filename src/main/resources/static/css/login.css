@@ -1,0 +1,43 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Arial,sans-serif;background:#f3f7fc;color:#172b49;min-height:100vh}
+a{text-decoration:none;color:#0649a7}
+.page-shell{max-width:1380px;margin:auto;padding:0 24px 48px}
+.brand{height:72px;display:flex;align-items:center}
+.brand a{display:flex;align-items:center;gap:12px;color:#0649a7;font-size:24px}
+.brand-icon{width:50px;height:50px;background:#fff;display:grid;place-items:center;font-size:30px}
+.login-layout{display:grid;grid-template-columns:1fr 1.08fr;gap:clamp(40px,9vw,170px);align-items:start;padding-top:38px}
+.login-left{max-width:560px}
+.intro{margin-bottom:40px}
+.intro h1{font-size:40px;line-height:1.2;margin-bottom:16px;color:#172b49}
+.intro p{font-size:19px;line-height:1.6;color:#526987}
+.login-card,.demo-panel{background:#fff;border:1px solid #dce5f0;border-radius:16px;padding:30px}
+.login-card{box-shadow:0 1px 2px #17375e08}
+.role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;background:#f5f8fc;border-radius:13px;margin-bottom:25px}
+.role-tab{height:50px;border:0;border-radius:10px;background:transparent;color:#60738e;font-size:16px;font-weight:650;cursor:pointer}
+.role-tab i{margin-right:8px;font-size:18px}
+.role-tab.active{background:#fff;color:#0649a7;box-shadow:0 2px 7px #18385b12}
+.login-card label{display:block;font-weight:650;margin:20px 0 10px;color:#172b49}
+.input-wrap{height:56px;border:1px solid #dce5f0;background:#f1f5fa;border-radius:10px;display:flex;align-items:center;padding:0 16px;gap:13px;color:#687d9a}
+.input-wrap>i{font-size:21px}
+.input-wrap input{border:0;outline:0;background:transparent;width:100%;font:inherit;font-size:16px;color:#263b59;min-width:0}
+.input-wrap input::placeholder{color:#7185a0}
+.show-password{border:0;background:transparent;color:#687d9a;font-size:21px;cursor:pointer}
+.forgot-row{text-align:right;margin:20px 0 24px;font-weight:650}
+.submit-button{height:60px;width:100%;border:0;border-radius:10px;background:#124ba5;color:#fff;font-size:19px;font-weight:700;cursor:pointer}
+.submit-button:hover{background:#0d3d88}
+.submit-button i{margin-right:8px}
+.back-note{margin-top:28px;color:#627791;line-height:1.6}
+.back-note a{font-weight:700}
+.demo-panel{margin-top:8px;padding:30px}
+.demo-panel h2{font-size:23px;margin-bottom:8px}
+.demo-description{font-size:16px;line-height:1.55;color:#60738e;margin-bottom:25px}
+.demo-account{display:flex;align-items:center;gap:17px;width:100%;text-align:left;background:#fff;border:1px solid #dce5f0;border-radius:15px;padding:18px 20px;margin-top:15px;cursor:pointer;color:inherit;transition:.18s}
+.demo-account:hover,.demo-account.selected{border-color:#a9c5e9;background:#fafdff}
+.demo-icon{width:50px;height:50px;flex:0 0 50px;border-radius:50%;background:#e3f2ff;color:#0649a7;display:grid;place-items:center;font-size:24px}
+.demo-info{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.demo-info strong{font-size:16px}
+.demo-info small{font-size:15px;color:#60738e;line-height:1.35}
+.demo-credential{font-size:14px;color:#60738e;text-align:right;line-height:1.55;white-space:nowrap}
+.error-message{padding:12px 14px;border-radius:9px;background:#fff0f0;color:#b42318;margin-bottom:16px;font-size:14px}
+@media(max-width:850px){.login-layout{grid-template-columns:1fr;gap:28px;padding-top:20px}.login-left{max-width:none}.demo-panel{margin-top:0}.intro{margin-bottom:24px}}
+@media(max-width:520px){.page-shell{padding:0 16px 30px}.brand{height:65px}.brand a{font-size:21px}.login-card,.demo-panel{padding:20px}.intro h1{font-size:34px}.intro p{font-size:16px}.demo-account{padding:14px 12px;gap:10px}.demo-icon{width:42px;height:42px;flex-basis:42px}.demo-info small{font-size:13px}.demo-credential{font-size:12px}}

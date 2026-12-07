@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="id"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ajukan Peminjaman - BUKU-IN</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/pengajuan.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar-common.css}">
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar('')}"></div>
+
+<main class="main-container">
+
+    <!-- BREADCRUMB -->
+    <div class="breadcrumb">
+        <a href="/">Katalog Buku</a>
+        <span>›</span>
+        <strong>Ajukan peminjaman</strong>
+    </div>
+
+    <!-- JUDUL -->
+    <section class="page-heading">
+        <h1>Ajukan peminjaman</h1>
+        <p>
+            Periksa buku yang dipilih lalu kirim pengajuan
+            untuk diverifikasi pustakawan.
+        </p>
+    </section>
+
+    <!-- NOTIFIKASI -->
+    <div class="alert success"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
+
+    <div class="alert error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+
+    <form id="formPengajuan"
+      th:action="@{/pengajuan/kirim}"
+      method="post"
+      th:attr="data-sisa-kuota=${ringkasan.sisaKuota}">
+
+        <!-- CSRF otomatis jika Spring Security aktif -->
+        <input type="hidden"
+               th:if="${_csrf != null}"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+
+        <div class="content-grid">
+
+            <!-- KOLOM KIRI -->
+            <section class="left-column">
+
+                <div class="selected-card">
+
+                    <div class="card-header">
+                        <h2>Buku yang diajukan</h2>
+
+                        <span class="book-count">
+                            <strong id="jumlahBuku"
+                                    th:text="${bukuPilihan.size()}">
+                                1
+                            </strong>
+                            dari 4 buku yang dapat diajukan
+                        </span>
+                    </div>
+
+                    <div id="selectedBooks">
+
+                        <div class="empty-state"
+                             th:if="${bukuPilihan.isEmpty()}">
+                            <p>Belum ada buku yang dipilih.</p>
+                        </div>
+
+                        <div class="book-item"
+                             th:each="buku : ${bukuPilihan}"
+                             th:attr="data-id=${buku.id_buku}">
+
+                            <img class="book-cover"
+                                 th:src="${buku.cover_url != null ? buku.cover_url : '/images/no-cover.png'}"
+                                 th:alt="${buku.judul}">
+
+                            <div class="book-info">
+
+                                <h3 th:text="${buku.judul}">
+                                    Bumi Manusia
+                                </h3>
+
+                                <p th:text="${buku.penulis}">
+                                    Pramoedya Ananta Toer
+                                </p>
+
+                                <span class="availability">
+                                    ✓ Tersedia
+                                    (<span th:text="${buku.stok_tersedia}">2</span>)
+                                </span>
+
+                            </div>
+
+                            <button type="button"
+                                    class="remove-book"
+                                    onclick="hapusBuku(this)">
+                                ♧ Hapus
+                            </button>
+
+                            <input type="hidden"
+                                   name="ids"
+                                   th:value="${buku.id_buku}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <button type="button"
+                        class="add-book-button"
+                        onclick="bukaPopup()">
+                    + Tambah buku lain
+                </button>
+
+            </section>
+
+
+            <!-- KOLOM KANAN -->
+            <aside class="summary-card">
+
+                <h2>Ringkasan kelayakan</h2>
+
+                <div class="summary-row">
+                    <span>Peminjam</span>
+                    <strong th:text="${ringkasan.nama}">
+                        Nadia Safitri
+                    </strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Status keanggotaan</span>
+                    <span class="status-active"
+                          th:text="${ringkasan.statusKeanggotaan}">
+                        Aktif
+                    </span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Kuota aktif</span>
+                    <strong>
+                        <span th:text="${ringkasan.kuotaTerpakai}">
+                            0
+                        </span>
+                        dari
+                        <span th:text="${ringkasan.kuotaMaksimal}">
+                            4
+                        </span>
+                        buku
+                    </strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Sisa kuota setelah pengajuan</span>
+                    <strong id="sisaKuota"
+                            th:text="${ringkasan.sisaKuota - bukuPilihan.size()} + ' buku'">
+                        3 buku
+                    </strong>
+                </div>
+
+                <button type="submit"
+                        id="submitButton"
+                        class="submit-button">
+                    Kirim pengajuan
+                </button>
+
+            </aside>
+
+        </div>
+
+    </form>
+
+</main>
+
+
+<!-- POPUP TAMBAH BUKU -->
+<div class="modal-overlay"
+     id="bookModal">
+
+    <div class="modal-card">
+
+        <div class="modal-header">
+
+            <div>
+                <h2>Tambah buku lain</h2>
+                <p>Pilih buku yang ingin kamu pinjam.</p>
+            </div>
+
+            <button type="button"
+                    class="close-modal"
+                    onclick="tutupPopup()">
+                ×
+            </button>
+
+        </div>
+
+        <div class="modal-search">
+            <input type="text"
+                   id="searchBook"
+                   placeholder="Cari judul atau penulis buku..."
+                   oninput="filterBuku()">
+        </div>
+
+        <div class="modal-book-grid"
+             id="modalBookList">
+
+            <p class="loading-text">Memuat daftar buku...</p>
+
+        </div>
+
+        <div class="modal-footer">
+            <span id="selectedCount">0 buku dipilih</span>
+
+            <button type="button"
+                    class="done-button"
+                    onclick="tutupPopup()">
+                Selesai
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+
+<script th:src="@{/js/pengajuan.js}"></script>
+
+</body>
+</html>
