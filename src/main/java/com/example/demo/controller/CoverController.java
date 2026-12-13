@@ -13,8 +13,15 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 public class CoverController {
     // OOP: ENCAPSULATION - membatasi akses internal
-    private final Path root = Path.of(System.getProperty("user.home"), ".buku-in", "covers").toAbsolutePath()
-            .normalize();
+    private final Path root = initRoot();
+
+    private static Path initRoot() {
+        String customDir = System.getenv("COVER_UPLOAD_DIR");
+        Path dir = (customDir != null && !customDir.isBlank())
+                ? Path.of(customDir)
+                : Path.of(System.getProperty("user.home"), ".buku-in", "covers");
+        return dir.toAbsolutePath().normalize();
+    }
 
     public String save(MultipartFile file) throws IOException {
         if (file.getSize() > 5 * 1024 * 1024)
